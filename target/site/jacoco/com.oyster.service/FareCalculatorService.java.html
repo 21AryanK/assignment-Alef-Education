@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FareCalculatorService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">oyster-card</a> &gt; <a href="index.source.html" class="el_package">com.oyster.service</a> &gt; <span class="el_source">FareCalculatorService.java</span></div><h1>FareCalculatorService.java</h1><pre class="source lang-java linenums">package com.oyster.service;
+
+import com.oyster.model.Station;
+
+/**
+ * Calculates tube fares based on zone crossings.
+ *
+ * Fare table:
+ *   Zone 1 only              → £2.50
+ *   One zone outside zone 1  → £2.00
+ *   Two zones incl. zone 1   → £3.00
+ *   Two zones excl. zone 1   → £2.25
+ *   Three or more zones      → £3.20
+ *
+ * When a station spans multiple zones (e.g. Earl's Court: zones 1 &amp; 2),
+ * all zone-pair combinations are tried and the cheapest wins.
+ */
+<span class="fc" id="L18">public class FareCalculatorService {</span>
+
+    public static final double MAX_FARE = 3.20;
+    public static final double BUS_FARE = 1.80;
+
+    public double calculateFare(Station source, Station destination) {
+<span class="fc" id="L24">        double minFare = Double.MAX_VALUE;</span>
+
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        for (int sourceZone : source.getZones()) {</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">            for (int destinationZone : destination.getZones()) {</span>
+<span class="fc" id="L28">                minFare = Math.min(minFare, calculate(sourceZone, destinationZone));</span>
+<span class="fc" id="L29">            }</span>
+<span class="fc" id="L30">        }</span>
+
+<span class="fc" id="L32">        return minFare;</span>
+    }
+
+    private double calculate(int sourceZone, int destinationZone) {
+<span class="fc bfc" id="L36" title="All 4 branches covered.">        if (sourceZone == 1 &amp;&amp; destinationZone == 1) {</span>
+<span class="fc" id="L37">            return 2.50;</span>
+        }
+
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        if (sourceZone == destinationZone) {</span>
+<span class="fc" id="L41">            return 2.00; // one zone outside zone 1</span>
+        }
+
+<span class="fc" id="L44">        int zonesTravelled = Math.abs(sourceZone - destinationZone) + 1;</span>
+
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        if (zonesTravelled == 2) {</span>
+<span class="fc bfc" id="L47" title="All 4 branches covered.">            return (sourceZone == 1 || destinationZone == 1) ? 3.00 : 2.25;</span>
+        }
+
+<span class="fc" id="L50">        return 3.20; // 3+ zones</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

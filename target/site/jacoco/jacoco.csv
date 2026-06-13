@@ -1,0 +1,12 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+oyster-card,com.oyster.repository,InMemoryRepository,0,27,0,0,0,8,0,4,0,4
+oyster-card,com.oyster.service,FareCalculatorService,0,75,0,16,0,16,0,11,0,3
+oyster-card,com.oyster.service,OysterService,10,112,3,3,2,25,3,8,1,7
+oyster-card,com.oyster,Main,110,0,0,0,30,0,3,0,3,0
+oyster-card,com.oyster.exception,InsufficientBalanceException,0,4,0,0,0,2,0,1,0,1
+oyster-card,com.oyster.model,JourneyType,0,15,0,0,0,3,0,1,0,1
+oyster-card,com.oyster.model,Journey,3,12,0,0,1,5,1,2,1,2
+oyster-card,com.oyster.model,Transaction,33,15,0,0,5,6,5,1,5,1
+oyster-card,com.oyster.model,OysterCard,0,56,0,2,0,12,0,6,0,5
+oyster-card,com.oyster.model,Station,0,70,0,0,0,11,0,3,0,3
+oyster-card,com.oyster.controller,OysterController,128,0,0,0,27,0,9,0,9,0

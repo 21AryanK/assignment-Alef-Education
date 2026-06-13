@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OysterController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">oyster-card</a> &gt; <a href="index.source.html" class="el_package">com.oyster.controller</a> &gt; <span class="el_source">OysterController.java</span></div><h1>OysterController.java</h1><pre class="source lang-java linenums">package com.oyster.controller;
+
+import com.oyster.model.Station;
+import com.oyster.service.OysterService;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * Simulates a REST-style controller layer.
+ *
+ * Each method represents an HTTP endpoint. The return type uses Map&lt;String, Object&gt;
+ * to model what would normally be a JSON response body.
+ *
+ * Endpoints:
+ *   POST /card/topup?amount=30          → { balance }
+ *   GET  /card/balance                  → { balance }
+ *   GET  /card/transactions             → { transactions }
+ *   POST /journey/touch-in/{station}    → { message }
+ *   POST /journey/touch-out/{station}   → { fare, balance }
+ *   POST /journey/bus                   → { fare, balance }
+ */
+public class OysterController {
+
+    private final OysterService oysterService;
+
+<span class="nc" id="L27">    public OysterController(OysterService oysterService) {</span>
+<span class="nc" id="L28">        this.oysterService = oysterService;</span>
+<span class="nc" id="L29">    }</span>
+
+    // ------------------------------------------------------------------ card
+
+    /** POST /card/topup?amount=30 */
+    public Map&lt;String, Object&gt; topUp(double amount) {
+<span class="nc" id="L35">        oysterService.topUp(amount);</span>
+<span class="nc" id="L36">        return response(&quot;balance&quot;, oysterService.getBalance());</span>
+    }
+
+    /** GET /card/balance */
+    public Map&lt;String, Object&gt; getBalance() {
+<span class="nc" id="L41">        return response(&quot;balance&quot;, oysterService.getBalance());</span>
+    }
+
+    /** GET /card/transactions */
+    public Map&lt;String, Object&gt; getTransactions() {
+<span class="nc" id="L46">        return response(&quot;transactions&quot;, oysterService.getTransactions());</span>
+    }
+
+    // ------------------------------------------------------------------ journey
+
+    /** POST /journey/touch-in/{station} */
+    public Map&lt;String, Object&gt; touchIn(String stationName) {
+<span class="nc" id="L53">        Station station = parseStation(stationName);</span>
+<span class="nc" id="L54">        oysterService.touchIn(station);</span>
+<span class="nc" id="L55">        return response(&quot;message&quot;, &quot;Journey started from &quot; + station);</span>
+    }
+
+    /** POST /journey/touch-out/{station} */
+    public Map&lt;String, Object&gt; touchOut(String stationName) {
+<span class="nc" id="L60">        Station station = parseStation(stationName);</span>
+<span class="nc" id="L61">        double fare = oysterService.touchOut(station);</span>
+<span class="nc" id="L62">        Map&lt;String, Object&gt; body = new LinkedHashMap&lt;&gt;();</span>
+<span class="nc" id="L63">        body.put(&quot;fare&quot;, fare);</span>
+<span class="nc" id="L64">        body.put(&quot;balance&quot;, oysterService.getBalance());</span>
+<span class="nc" id="L65">        return body;</span>
+    }
+
+    /** POST /journey/bus */
+    public Map&lt;String, Object&gt; takeBus() {
+<span class="nc" id="L70">        oysterService.takeBus();</span>
+<span class="nc" id="L71">        Map&lt;String, Object&gt; body = new LinkedHashMap&lt;&gt;();</span>
+<span class="nc" id="L72">        body.put(&quot;fare&quot;, 1.80);</span>
+<span class="nc" id="L73">        body.put(&quot;balance&quot;, oysterService.getBalance());</span>
+<span class="nc" id="L74">        return body;</span>
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    private Station parseStation(String name) {
+        try {
+<span class="nc" id="L81">            return Station.valueOf(name.toUpperCase().replace(&quot; &quot;, &quot;_&quot;).replace(&quot;'&quot;, &quot;&quot;));</span>
+<span class="nc" id="L82">        } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L83">            throw new IllegalArgumentException(&quot;Unknown station: &quot; + name);</span>
+        }
+    }
+
+    private Map&lt;String, Object&gt; response(String key, Object value) {
+<span class="nc" id="L88">        Map&lt;String, Object&gt; body = new LinkedHashMap&lt;&gt;();</span>
+<span class="nc" id="L89">        body.put(key, value);</span>
+<span class="nc" id="L90">        return body;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

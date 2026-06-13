@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OysterService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">oyster-card</a> &gt; <a href="index.source.html" class="el_package">com.oyster.service</a> &gt; <span class="el_source">OysterService.java</span></div><h1>OysterService.java</h1><pre class="source lang-java linenums">package com.oyster.service;
+
+import com.oyster.exception.InsufficientBalanceException;
+import com.oyster.model.Journey;
+import com.oyster.model.JourneyType;
+import com.oyster.model.Station;
+import com.oyster.model.Transaction;
+import com.oyster.repository.InMemoryRepository;
+
+import java.util.List;
+
+/**
+ * Core application logic — orchestrates tap-in, tap-out, and bus journeys.
+ *
+ * Tap-in:  the maximum fare is deducted immediately so a passenger who
+ *          never taps out is always charged the maximum.
+ * Tap-out: the real fare is calculated and the overpayment refunded.
+ * Bus:     flat rate, no tap-out needed.
+ */
+public class OysterService {
+
+    private final InMemoryRepository repository;
+    private final FareCalculatorService fareCalculator;
+
+    private Journey currentJourney;
+
+<span class="fc" id="L27">    public OysterService(InMemoryRepository repository, FareCalculatorService fareCalculator) {</span>
+<span class="fc" id="L28">        this.repository = repository;</span>
+<span class="fc" id="L29">        this.fareCalculator = fareCalculator;</span>
+<span class="fc" id="L30">    }</span>
+
+    // ------------------------------------------------------------------ card
+
+    public void topUp(double amount) {
+<span class="fc" id="L35">        repository.getCard().topUp(amount);</span>
+<span class="fc" id="L36">        repository.addTransaction(new Transaction(null, amount, &quot;Top-up&quot;));</span>
+<span class="fc" id="L37">    }</span>
+
+    public double getBalance() {
+<span class="fc" id="L40">        return repository.getCard().getBalance();</span>
+    }
+
+    public List&lt;Transaction&gt; getTransactions() {
+<span class="fc" id="L44">        return repository.getTransactions();</span>
+    }
+
+    // ------------------------------------------------------------------ tube
+
+    public void touchIn(Station station) {
+<span class="pc bpc" id="L50" title="1 of 2 branches missed.">        if (currentJourney != null) {</span>
+            // Previous journey was never completed — max fare already charged, just reset.
+<span class="nc" id="L52">            currentJourney = null;</span>
+        }
+
+<span class="fc" id="L55">        repository.getCard().deduct(FareCalculatorService.MAX_FARE);</span>
+<span class="fc" id="L56">        currentJourney = new Journey(station, JourneyType.TUBE);</span>
+<span class="fc" id="L57">    }</span>
+
+    public double touchOut(Station destination) {
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        if (currentJourney == null) {</span>
+<span class="fc" id="L61">            throw new IllegalStateException(&quot;No active journey to complete.&quot;);</span>
+        }
+
+<span class="fc" id="L64">        double actualFare = fareCalculator.calculateFare(currentJourney.getSource(), destination);</span>
+
+        // Refund the max fare, then charge the real fare
+<span class="fc" id="L67">        repository.getCard().topUp(FareCalculatorService.MAX_FARE);</span>
+<span class="fc" id="L68">        repository.getCard().deduct(actualFare);</span>
+
+<span class="fc" id="L70">        String desc = &quot;Tube: &quot; + currentJourney.getSource() + &quot; → &quot; + destination;</span>
+<span class="fc" id="L71">        repository.addTransaction(new Transaction(JourneyType.TUBE, actualFare, desc));</span>
+
+<span class="fc" id="L73">        currentJourney = null;</span>
+<span class="fc" id="L74">        return actualFare;</span>
+    }
+
+    // ------------------------------------------------------------------ bus
+
+    public void takeBus() {
+<span class="fc" id="L80">        repository.getCard().deduct(FareCalculatorService.BUS_FARE);</span>
+<span class="fc" id="L81">        repository.addTransaction(new Transaction(JourneyType.BUS, FareCalculatorService.BUS_FARE, &quot;Bus journey&quot;));</span>
+<span class="fc" id="L82">    }</span>
+
+    // ------------------------------------------------------------------ state
+
+    public boolean hasActiveJourney() {
+<span class="nc bnc" id="L87" title="All 2 branches missed.">        return currentJourney != null;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

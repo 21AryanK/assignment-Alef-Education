@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OysterCard.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">oyster-card</a> &gt; <a href="index.source.html" class="el_package">com.oyster.model</a> &gt; <span class="el_source">OysterCard.java</span></div><h1>OysterCard.java</h1><pre class="source lang-java linenums">package com.oyster.model;
+
+import com.oyster.exception.InsufficientBalanceException;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
+public class OysterCard {
+
+    private BigDecimal balance;
+
+<span class="fc" id="L12">    public OysterCard(double initialBalance) {</span>
+<span class="fc" id="L13">        this.balance = toBD(initialBalance);</span>
+<span class="fc" id="L14">    }</span>
+
+    public void topUp(double amount) {
+<span class="fc" id="L17">        balance = balance.add(toBD(amount));</span>
+<span class="fc" id="L18">    }</span>
+
+    public void deduct(double amount) {
+<span class="fc" id="L21">        BigDecimal toDeduct = toBD(amount);</span>
+<span class="fc bfc" id="L22" title="All 2 branches covered.">        if (balance.compareTo(toDeduct) &lt; 0) {</span>
+<span class="fc" id="L23">            throw new InsufficientBalanceException(</span>
+                &quot;Insufficient balance. Current: £&quot; + balance + &quot;, required: £&quot; + toDeduct
+            );
+        }
+<span class="fc" id="L27">        balance = balance.subtract(toDeduct);</span>
+<span class="fc" id="L28">    }</span>
+
+    public double getBalance() {
+<span class="fc" id="L31">        return balance.setScale(2, RoundingMode.HALF_UP).doubleValue();</span>
+    }
+
+    private BigDecimal toBD(double value) {
+<span class="fc" id="L35">        return BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>
